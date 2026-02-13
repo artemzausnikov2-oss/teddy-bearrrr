@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+/* --- Основные стили --- */
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fff0f3 0%, #ffccd5 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    text-align: center;
+    position: relative;
+}
+
+/* --- Анимированный фон (сердечки) --- */
+.bg-heart {
+    position: absolute;
+    color: rgba(255, 77, 109, 0.15);
+    font-size: 20px;
+    animation: floatUp 10s linear infinite;
+    z-index: 0;
+    user-select: none;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-110vh) rotate(720deg); opacity: 0; }
+}
+
+/* --- Контейнер мишки --- */
+.canvas {
+    width: 85vw;
+    max-width: 420px;
+    animation: swing 4s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+}
+
+svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+}
+
+@keyframes swing {
+    0%, 100% { transform: rotate(-2deg) translateY(0); }
+    50% { transform: rotate(2deg) translateY(-8px); }
+}
+
+/* --- Сердце мишки --- */
+.heart {
+    fill: #ff4d6d;
+    filter: drop-shadow(0 0 15px rgba(255, 77, 109, 0.6));
+    animation: beat 1.5s infinite;
+    transform-origin: 100px 145px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.heart:hover {
+    transform: scale(1.15);
+}
+
+@keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* --- Глаза мишки (моргание) --- */
+.eye {
+    animation: blink 4s infinite;
+}
+
+@keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+}
+
+/* --- Текст над мишкой (Поднят выше) --- */
+.teddy-text {
+    position: absolute;
+    top: -120px; /* Было -60px, теперь высоко над ушами */
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90%;
+    font-size: clamp(0.9rem, 4vw, 1.2rem);
+    color: #c9184a;
+    font-weight: 600;
+    font-style: italic;
+    text-align: center;
+    animation: fadeInText 2s forwards 0.5s;
+    line-height: 1.4rem;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.6);
+    padding: 5px 10px;
+    border-radius: 10px;
+    backdrop-filter: blur(2px);
+}
+
+@keyframes fadeInText {
+    from { opacity: 0; transform: translate(-50%, -20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* --- Открытка --- */
+.card-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(3px);
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.card-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.card {
+    width: 320px; /* Чуть шире для длинного текста */
+    padding: 25px;
+    border: 2px solid #c9184a;
+    border-radius: 15px;
+    background: #fff0f3;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    font-size: 1rem;
+    color: #212529;
+    text-align: center;
+    transform: scale(0.8) translateY(20px);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+}
+
+.card-overlay.active .card {
+    transform: scale(1) translateY(0);
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #ff4d6d;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    line-height: 25px;
+    transition: transform 0.2s;
+}
+
+.close-btn:hover {
+    transform: rotate(90deg);
+}
+
+/* --- Частицы при клике --- */
+.particle {
+    position: absolute;
+    pointer-events: none;
+    font-size: 20px;
+    animation: particleFly 1s forwards;
+    z-index: 5;
+}
+
+@keyframes particleFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Фоновые сердечки будут добавлены через JS -->
+
+<div class="canvas">
+    <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Уши -->
+        <circle cx="60" cy="50" r="22" fill="#adb5bd" />
+        <circle cx="140" cy="50" r="22" fill="#adb5bd" />
+        <circle cx="60" cy="50" r="14" fill="#dee2e6" />
+        <circle cx="140" cy="50" r="14" fill="#dee2e6" />
+
+        <!-- Ноги -->
+        <ellipse cx="65" cy="190" rx="25" ry="30" fill="#adb5bd" transform="rotate(-15 65 190)" />
+        <ellipse cx="135" cy="190" rx="25" ry="30" fill="#adb5bd" transform="rotate(15 135 190)" />
+
+        <!-- Тело -->
+        <path d="M70,100 Q40,140 60,190 Q100,205 140,190 Q160,140 130,100 Z" fill="#adb5bd" />
+
+        <!-- Голова -->
+        <circle cx="100" cy="90" r="50" fill="#ced4da" />
+        <ellipse cx="100" cy="110" rx="20" ry="15" fill="#f8f9fa" />
+        <path d="M100 105 L100 115 M90 115 Q100 125 110 115"
+              stroke="#6c757d" fill="none" stroke-width="2" stroke-linecap="round"/>
+        <rect x="94" y="98" width="12" height="8" rx="4" fill="#0077b6" />
+        
+        <!-- Глаза с классом для анимации -->
+        <circle class="eye" cx="85" cy="90" r="3" fill="#212529" />
+        <circle class="eye" cx="115" cy="90" r="3" fill="#212529" />
+
+        <!-- Пластырь -->
+        <rect x="120" y="75" width="10" height="10"
+              fill="#adb5bd" stroke="#6c757d" stroke-width="1" />
+        <line x1="125" y1="73" x2="125" y2="87"
+              stroke="#6c757d" stroke-width="1" />
+
+        <!-- Руки -->
+        <path d="M68 110 C30 115 30 175 75 168 C85 166 90 155 82 145 C70 125 75 110 68 110"
+              fill="#adb5bd" />
+        <path d="M132 110 C170 115 170 175 125 168 C115 166 110 155 118 145 C130 125 125 110 132 110"
+              fill="#adb5bd" />
+
+        <!-- Сердце -->
+        <path class="heart"
+              d="M100 185 C100 185 65 160 65 135
+                 C65 115 85 110 100 130
+                 C115 110 135 115 135 135
+                 C135 160 100 185 100 185" />
+    </svg>
+
+    <div class="teddy-text">
+      <div>Ho-ho-ho yummy!!</div>
+      <div>----⍝ʕ´•ᴥ•`ʔ⍝----</div>
+      <div>I'm your teddy bear</div>
+      <div>-------ʕ ꈍᴥꈍʔ-------</div>
+      <div>Tap on my heart 😉❤️‍🔥</div>
+    </div>
+</div>
+
+<div class="card-overlay" id="cardOverlay">
+    <div class="card" id="card">
+        <button class="close-btn" onclick="closeCard()">×</button>
+        <h3 style="color: #c9184a; margin-top: 0;">My yummy ❤️</h3>
+       <p>Happy Valentine's Day!🤭🤭❤️‍🔥</p>
+        <p>I'm so happy I have someone I can share this day with! 🤭😁❤️‍🔥</p>
+        <p>I love you so much, my little fox! Our love has everything: happiness and sad. But each day is filled with the feelings that bind us together!🤭💞</p>
+        <p>You are very dear to me, my love, I want to share my life with you, I want to see your smile and hear your voice every day!🥺😁🤭❤️‍🔥</p>
+        <p>I'm waiting for you, baby, I'm here and always waiting for you 🥺😁❤️‍🔥</p>
+    </div>
+</div>
+
+<script>
+const heart = document.querySelector('.heart');
+const cardOverlay = document.getElementById('cardOverlay');
+
+// 1. Создание фоновых сердечек
+function createBackgroundHearts() {
+    const body = document.body;
+    setInterval(() => {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤';
+        heart.classList.add('bg-heart');
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        heart.style.animationDuration = (Math.random() * 5 + 8) + 's';
+        body.appendChild(heart);
+
+        // Удаляем элемент после анимации, чтобы не засорять DOM
+        setTimeout(() => {
+            heart.remove();
+        }, 13000);
+    }, 1000); // Каждую секунду новое сердечко
+}
+
+// 2. Создание частиц при клике
+function createParticles(x, y) {
+    for(let i=0; i<8; i++) {
+        const p = document.createElement('div');
+        p.classList.add('particle');
+        p.innerHTML = '❤';
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        
+        // Случайное направление полета
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 80 + 40;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        p.style.setProperty('--tx', tx + 'px');
+        p.style.setProperty('--ty', ty + 'px');
+        
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+    }
+}
+
+// 3. Обработка клика
+heart.addEventListener('click', (e) => {
+    // Получаем координаты клика для эффекта частиц
+    const rect = heart.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    
+    createParticles(x, y);
+    
+    // Показываем открытку
+    cardOverlay.classList.add('active');
+});
+
+function closeCard() {
+    cardOverlay.classList.remove('active');
+}
+
+// Запуск фона
+createBackgroundHearts();
+
+</script>
+
+</body>
+</html>
